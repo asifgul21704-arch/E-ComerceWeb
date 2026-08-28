@@ -21,8 +21,10 @@ import {
   toggleSearchOverlay,
   showToast,
 } from '../../redux/slices/uiSlice';
+import { logoutUser } from '../../redux/slices/userSlice';
 import { setSearchQuery } from '../../redux/slices/productSlice';
 import { CATEGORIES } from '../../data/mockData';
+import { User, LogIn, Shield, LogOut } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -39,6 +41,7 @@ export const Navbar: React.FC = () => {
   const profileDropdownRef = useRef<HTMLDivElement>(null);
 
   const user = useAppSelector((state) => state.user.profile);
+  const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated);
   const cartItems = useAppSelector((state) => state.cart.items);
   const cartSubtotal = useAppSelector((state) => state.cart.subtotal);
   const wishlistItems = useAppSelector((state) => state.wishlist.items);
@@ -349,75 +352,151 @@ export const Navbar: React.FC = () => {
 
             {/* Profile Dropdown */}
             <div ref={profileDropdownRef} className="relative">
-              <button
-                id="header-profile-btn"
-                onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
-                className="flex items-center gap-1.5 p-1 sm:pr-2.5 rounded-full hover:bg-slate-100 transition-colors focus:outline-none"
-                aria-label="User Account Menu"
-              >
-                <img
-                  src={user.avatar}
-                  alt={user.name}
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover ring-2 ring-indigo-200"
-                />
-                <span className="text-xs font-bold text-slate-800 hidden md:inline truncate max-w-[90px]">
-                  {user.name.split(' ')[0]}
-                </span>
-                <ChevronDown size={14} className="text-slate-400 hidden md:block" />
-              </button>
+              {isAuthenticated ? (
+                <button
+                  id="header-profile-btn"
+                  onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+                  className="flex items-center gap-1.5 p-1 sm:pr-2.5 rounded-full hover:bg-slate-100 transition-colors focus:outline-none"
+                  aria-label="User Account Menu"
+                >
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover ring-2 ring-indigo-200"
+                  />
+                  <span className="text-xs font-bold text-slate-800 hidden md:inline truncate max-w-[90px]">
+                    {user.name.split(' ')[0]}
+                  </span>
+                  <ChevronDown size={14} className="text-slate-400 hidden md:block" />
+                </button>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <Link
+                    to="/login"
+                    id="header-login-btn"
+                    className="px-3 py-1.5 rounded-full text-xs font-bold text-[#272561] hover:bg-indigo-50 transition-colors flex items-center gap-1.5"
+                  >
+                    <LogIn size={14} />
+                    <span>Sign In</span>
+                  </Link>
+                  <button
+                    onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+                    className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500"
+                    aria-label="Quick options"
+                  >
+                    <ChevronDown size={14} />
+                  </button>
+                </div>
+              )}
 
               {isProfileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-2xl border border-slate-100 p-2 z-50 animate-in fade-in duration-150">
-                  <div className="p-3 border-b border-slate-100 flex items-center gap-3">
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="w-10 h-10 rounded-full object-cover ring-2 ring-indigo-100 shrink-0"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold text-slate-900 truncate">{user.name}</p>
-                      <p className="text-xs text-slate-500 truncate">{user.email}</p>
-                    </div>
-                  </div>
-                  <div className="py-1">
-                    <Link
-                      to="/profile"
-                      onClick={() => setIsProfileDropdownOpen(false)}
-                      className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
-                    >
-                      My Profile & Photo
-                    </Link>
-                    <Link
-                      to="/orders"
-                      onClick={() => setIsProfileDropdownOpen(false)}
-                      className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
-                    >
-                      My Orders
-                    </Link>
-                    <Link
-                      to="/wishlist"
-                      onClick={() => setIsProfileDropdownOpen(false)}
-                      className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
-                    >
-                      My Wishlist
-                    </Link>
-                    <Link
-                      to="/settings"
-                      onClick={() => setIsProfileDropdownOpen(false)}
-                      className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
-                    >
-                      Account Settings
-                    </Link>
-                  </div>
-                  <div className="pt-1 border-t border-slate-100">
-                    <Link
-                      to="/login"
-                      onClick={() => setIsProfileDropdownOpen(false)}
-                      className="block px-3 py-2 text-sm text-rose-600 hover:bg-rose-50 rounded-xl font-semibold"
-                    >
-                      Sign Out
-                    </Link>
-                  </div>
+                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-100 p-2 z-50 animate-in fade-in duration-150">
+                  {isAuthenticated ? (
+                    <>
+                      <div className="p-3 border-b border-slate-100 flex items-center gap-3">
+                        <img
+                          src={user.avatar}
+                          alt={user.name}
+                          className="w-10 h-10 rounded-full object-cover ring-2 ring-indigo-100 shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-sm font-bold text-slate-900 truncate">{user.name}</p>
+                            {user.role === 'admin' && (
+                              <span className="px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded">Admin</span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                        </div>
+                      </div>
+                      <div className="py-1">
+                        {user.role === 'admin' && (
+                          <Link
+                            to="/admin/dashboard"
+                            onClick={() => setIsProfileDropdownOpen(false)}
+                            className="block px-3 py-2 text-sm text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-xl font-bold flex items-center gap-2 mb-1"
+                          >
+                            <Shield size={16} />
+                            <span>Admin Dashboard</span>
+                          </Link>
+                        )}
+                        <Link
+                          to="/account/profile"
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
+                        >
+                          My Profile & Photo
+                        </Link>
+                        <Link
+                          to="/orders"
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
+                        >
+                          My Orders
+                        </Link>
+                        <Link
+                          to="/wishlist"
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
+                        >
+                          My Wishlist
+                        </Link>
+                        <Link
+                          to="/settings"
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
+                        >
+                          Account Settings
+                        </Link>
+                      </div>
+                      <div className="pt-1 border-t border-slate-100">
+                        <button
+                          onClick={() => {
+                            dispatch(logoutUser());
+                            dispatch(showToast({ message: 'Signed out successfully', type: 'info' }));
+                            setIsProfileDropdownOpen(false);
+                            navigate('/login');
+                          }}
+                          className="w-full text-left px-3 py-2 text-sm text-rose-600 hover:bg-rose-50 rounded-xl font-semibold flex items-center gap-2"
+                        >
+                          <LogOut size={16} />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="p-3 border-b border-slate-100 text-center">
+                        <p className="text-xs text-slate-500 font-medium mb-2.5">Sign in to manage orders & saved items</p>
+                        <Link
+                          to="/login"
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="block w-full py-2 bg-[#272561] text-white text-xs font-bold rounded-xl text-center shadow-md shadow-indigo-950/20 hover:bg-[#1E1B4B]"
+                        >
+                          Customer Sign In
+                        </Link>
+                        <div className="mt-2 text-center">
+                          <Link
+                            to="/signup"
+                            onClick={() => setIsProfileDropdownOpen(false)}
+                            className="text-xs text-[#272561] font-semibold hover:underline"
+                          >
+                            New customer? Create account
+                          </Link>
+                        </div>
+                      </div>
+                      <div className="py-1">
+                        <Link
+                          to="/admin/login"
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="block px-3 py-2 text-xs text-amber-700 hover:bg-amber-50 rounded-xl font-bold flex items-center gap-2"
+                        >
+                          <Shield size={14} />
+                          <span>Store Admin Portal</span>
+                        </Link>
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
             </div>
