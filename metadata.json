@@ -1,0 +1,6 @@
+{
+  "name": "LuxeMart — Modern Responsive E-Commerce",
+  "description": "A comprehensive, high-performance responsive e-commerce platform inspired by modern mobile-first design, featuring dynamic product filtering, cart, wishlist, multi-step checkout, order tracking, and user profile management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
